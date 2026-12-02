@@ -11,13 +11,13 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:640px;margin:0 auto;padding:28px 16px 48px}
-h1{font:600 clamp(28px,7vw,40px)/1.15 "Iowan Old Style",Palatino,Georgia,serif;margin:0 0 8px}
+main{max-width:640px;margin:0 auto;padding:64px 16px 48px}
+h1{font:600 clamp(28px,7vw,40px)/1.15 "Iowan Old Style",Palatino,Georgia,serif;margin:0 0 16px}
 .lede{color:var(--muted);margin:0 0 20px;max-width:52ch}
 .hero{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 24px;min-height:44px}
 section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin:0 0 16px}
-h2{font:600 18px/1.3 "Iowan Old Style",Palatino,Georgia,serif;margin:0 0 4px}
-.hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+h2{font:600 18px/1.3 "Iowan Old Style",Palatino,Georgia,serif;margin:0 0 10px}
+.hint{color:var(--muted);font-size:14px;margin:-4px 0 12px}
 label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
 input,textarea{width:100%;font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 input:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -28,7 +28,9 @@ button.main{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .glyphs{display:flex;flex-wrap:wrap;gap:8px 3px;align-items:flex-end;margin-top:14px;min-height:34px}
 .sp{display:inline-block;width:16px}
-.code{margin-top:12px;padding:10px 12px;background:var(--accent-bg);border-radius:8px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;word-break:break-word;min-height:40px}
+.code{margin-top:12px;padding:10px 12px;background:transparent;border:1px solid var(--line);border-radius:8px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;word-break:break-word;min-height:40px}
+.plain{border-bottom:2px solid var(--line);padding-bottom:6px}
+.plain.empty{opacity:.45;font-weight:400;font-size:19px;letter-spacing:0}
 .pal{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px}
 .pal button{width:44px;height:44px;padding:4px;display:flex;align-items:center;justify-content:center}
 .plain{margin-top:14px;font:600 22px/1.4 "Iowan Old Style",Palatino,Georgia,serif;letter-spacing:.06em;min-height:32px;word-break:break-word}
@@ -37,50 +39,70 @@ button.main{background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
 details summary{cursor:pointer;font-weight:600}
 .note{font-size:14px;color:var(--muted);margin-top:8px}
 svg{display:block}
+.top{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;display:flex;gap:6px}
+#help ol{margin:0;padding-left:20px}
+#help li{margin:6px 0}
+.ico{width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.ico svg{width:24px;height:24px;overflow:visible}
+.sun,.moon{transform-origin:12px 12px}
+.sun{opacity:1;transform:rotate(0) scale(1)}
+.moon{opacity:0;transform:rotate(-80deg) scale(.4)}
+.ico.dark .sun{opacity:0;transform:rotate(90deg) scale(.4)}
+.ico.dark .moon{opacity:1;transform:rotate(0) scale(1)}
+.ico.ready .sun,.ico.ready .moon{transition:transform .55s cubic-bezier(.34,1.45,.5,1),opacity .35s ease}
+.ico.ready:active svg{transform:scale(.9)}
+@media (prefers-reduced-motion:reduce){.ico.ready .sun,.ico.ready .moon{transition:none}}
+.theming :not(.sun):not(.moon){transition:background-color .45s ease,color .45s ease,border-color .45s ease}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.5s;animation-timing-function:ease}
 </style>
 </head>
 <body>
 <main>
-<h1>Pigpen cipher, scrambled by your key phrase</h1>
-<p class="lede">Pick a phrase your friends know. It shuffles all 26 symbols, so only people with the same phrase can read your messages.</p>
+<div class="top"><button id="helpbtn" class="ico" type="button" aria-label="How to use" title="How to use" aria-expanded="false" aria-controls="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/></svg></button><button id="theme" class="ico" type="button" aria-label="Switch to dark mode" title="Switch to dark mode"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></g><path class="moon" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button></div>
+<section id="help" hidden>
+<h2>How to use</h2>
+<ol>
+<li>Type a key phrase. Everyone in your group needs the same one.</li>
+<li>Write a message. Screenshot the symbols, or copy the code and paste it into a chat.</li>
+<li>To read a message, tap its symbols or paste its code.</li>
+</ol>
+</section>
+<h1>Pigpen cipher</h1>
+
 <div class="hero" id="hero" aria-label="PIGPEN written in your scrambled symbols"></div>
 
 <section>
 <h2>1. Key phrase</h2>
-<p class="hint">Everyone in your group must type exactly the same phrase.</p>
-<label for="seed">Key phrase</label>
-<input id="seed" type="text" value="moonlight over the river" autocomplete="off" spellcheck="false">
-<div class="row"><button id="rand">Make a random phrase</button></div>
+<input id="seed" type="text" aria-label="Key phrase" value="moonlight over the river" autocomplete="off" spellcheck="false">
+<div class="row"><button id="rand">Random phrase</button></div>
 </section>
 
 <section>
 <h2>2. Write a message</h2>
-<p class="hint">Screenshot the symbols to send them, or copy the number code to paste into any chat.</p>
-<label for="msg">Message</label>
-<textarea id="msg">Meet at the old bridge at noon</textarea>
+<p class="hint">Screenshot the symbols, or copy the code.</p>
+<textarea id="msg" aria-label="Message">Meet at the old bridge at noon</textarea>
 <div class="glyphs" id="out" aria-live="polite"></div>
 <div class="code" id="code"></div>
-<div class="row"><button class="main" id="copy">Copy number code</button></div>
+<div class="row"><button id="copy">Copy code</button></div>
 </section>
 
 <section>
 <h2>3. Read a message</h2>
-<p class="hint">Tap the symbols you received, in order. Or paste a number code below.</p>
+<p class="hint">Tap the symbols, or paste a code.</p>
 <div class="pal" id="pal"></div>
 <div class="row"><button id="space">Space</button><button id="del">Delete</button><button id="clear">Clear</button></div>
-<label for="nums" style="margin-top:14px">Number code</label>
-<input id="nums" type="text" placeholder="7 14 3 / 22 9" autocomplete="off" spellcheck="false">
+<input id="nums" type="text" aria-label="Number code" style="margin-top:14px" placeholder="7 14 3 / 22 9" autocomplete="off" spellcheck="false">
 <div class="plain" id="plain" aria-live="polite"></div>
 </section>
 
 <section>
 <details>
-<summary>Show my scrambled key</summary>
+<summary>Your key</summary>
 <div class="keygrid" id="key"></div>
 </details>
 </section>
 
-<p class="note">This is a puzzle cipher for fun. A determined person with a computer can break it, so use Signal for anything truly private. Share your key phrase in person, never in the same chat as the messages.</p>
+
 </main>
 <script>
 var P=['M28 0V28H0','M0 0V28H28V0','M0 0V28H28','M0 0H28V28H0','M0 0H28V28H0Z','M28 0H0V28H28','M0 0H28V28','M0 28V0H28V28','M28 0H0V28'];
@@ -129,7 +151,7 @@ function numberCode(text){
 function renderEncode(){
   var t=document.getElementById('msg').value;
   document.getElementById('out').innerHTML=glyphRow(t,30);
-  document.getElementById('code').textContent=numberCode(t)||'Your number code appears here.';
+  document.getElementById('code').textContent=numberCode(t)||'Code appears here.';
 }
 function renderDecode(){
   var toks=document.getElementById('nums').value.trim().split(/\s+/),o='';
@@ -137,7 +159,7 @@ function renderDecode(){
     if(toks[i]==='/')o+=' ';
     else{var n=parseInt(toks[i],10);if(n>=1&&n<=26)o+=String.fromCharCode(65+inv[n-1]);}
   }
-  document.getElementById('plain').textContent=o||'Decoded text appears here.';
+  var pl=document.getElementById('plain');pl.textContent=o||'text appears here';pl.classList.toggle('empty',!o);
 }
 function renderKey(){
   var h='';
@@ -166,8 +188,28 @@ document.getElementById('rand').addEventListener('click',function(){
 });
 document.getElementById('copy').addEventListener('click',function(){
   var b=this,txt=document.getElementById('code').textContent;
-  try{navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy number code';},1500);},function(){b.textContent='Select and copy manually';});}
+  try{navigator.clipboard.writeText(txt).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy code';},1500);},function(){b.textContent='Select and copy manually';});}
   catch(err){b.textContent='Select and copy manually';}
+});
+var root=document.documentElement;
+function isDark(){var t=root.getAttribute('data-theme');if(t)return t==='dark';return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);}
+function paintTheme(){var b=document.getElementById('theme'),d=isDark(),l=d?'Switch to light mode':'Switch to dark mode';b.classList.toggle('dark',d);b.setAttribute('aria-label',l);b.setAttribute('title',l);}
+try{var saved=localStorage.getItem('pigpen-theme');if(saved==='dark'||saved==='light')root.setAttribute('data-theme',saved);}catch(err){}
+document.getElementById('theme').addEventListener('click',function(){
+  var next=isDark()?'light':'dark';
+  try{localStorage.setItem('pigpen-theme',next);}catch(err){}
+  var reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var apply=function(){root.setAttribute('data-theme',next);paintTheme();};
+  if(reduce){apply();}
+  else if(document.startViewTransition){document.startViewTransition(apply);}
+  else{root.classList.add('theming');apply();setTimeout(function(){root.classList.remove('theming');},550);}
+});
+paintTheme();
+setTimeout(function(){document.getElementById('theme').classList.add('ready');},60);
+document.getElementById('helpbtn').addEventListener('click',function(){
+  var h=document.getElementById('help'),opening=h.hasAttribute('hidden');
+  if(opening)h.removeAttribute('hidden');else h.setAttribute('hidden','');
+  this.setAttribute('aria-expanded',opening?'true':'false');
 });
 refresh();
 </script>
